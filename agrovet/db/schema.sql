@@ -1,0 +1,2 @@
+-- Agrovet schema
+-- Tables, constraints, and indexes will be defined here.

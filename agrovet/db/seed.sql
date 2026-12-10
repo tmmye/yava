@@ -1,0 +1,2 @@
+-- Agrovet seed data
+-- Roles, sample products, and first admin will be defined here.
