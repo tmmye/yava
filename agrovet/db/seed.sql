@@ -1,4 +1,4 @@
-PRAGMA foreign_keys = ON;
+USE ndagani_pos;
 
 -- Users (one per role). Passwords are stored as salted BCrypt hashes (no plain text).
 -- Demo passwords: admin123 / supervisor123 / cashier123

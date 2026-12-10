@@ -3,16 +3,20 @@ package com.ndagani.agrovet.core.repository.jdbc;
 import com.ndagani.agrovet.common.exception.InsufficientStockException;
 import com.ndagani.agrovet.common.model.Sale;
 import com.ndagani.agrovet.common.model.SaleItem;
+import com.ndagani.agrovet.common.model.SalesReportRow;
 import com.ndagani.agrovet.core.config.Db;
 import com.ndagani.agrovet.core.repository.SaleDao;
 import org.springframework.stereotype.Repository;
 
 import java.sql.Connection;
+import java.sql.Date;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.sql.Timestamp;
+import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
 @Repository
@@ -28,6 +32,37 @@ public class JdbcSaleDao implements SaleDao {
     private static final String INSERT_SALE_ITEM_SQL =
             "INSERT INTO sale_items (sale_id, product_id, quantity, line_total, unit_price) "
                     + "VALUES (?, ?, ?, ?, ?)";
+
+    @Override
+    public List<SalesReportRow> getDailySalesReport(LocalDate date) {
+        String sql = "SELECT p.product_id, p.name, "
+                + "COALESCE(SUM(si.quantity), 0) AS quantity_sold, "
+                + "COALESCE(SUM(si.line_total), 0) AS amount_earned "
+                + "FROM products p "
+                + "LEFT JOIN sale_items si ON si.product_id = p.product_id "
+                + "LEFT JOIN sales s ON s.sale_id = si.sale_id AND s.status = 'COMPLETED' AND DATE(s.sale_time) = ? "
+                + "GROUP BY p.product_id, p.name "
+                + "ORDER BY p.name";
+
+        try (Connection conn = Db.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setDate(1, Date.valueOf(date));
+            try (ResultSet rs = ps.executeQuery()) {
+                List<SalesReportRow> rows = new ArrayList<>();
+                while (rs.next()) {
+                    rows.add(new SalesReportRow(
+                            rs.getInt("product_id"),
+                            rs.getString("name"),
+                            rs.getInt("quantity_sold"),
+                            rs.getBigDecimal("amount_earned")
+                    ));
+                }
+                return rows;
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Failed to load daily sales report", e);
+        }
+    }
 
     @Override
     public Sale saveSale(Sale sale, List<SaleItem> items) {

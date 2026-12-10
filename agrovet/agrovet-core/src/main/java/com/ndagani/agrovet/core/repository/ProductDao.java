@@ -12,6 +12,12 @@ public interface ProductDao {
 
     List<Product> findAll();
 
+    void insert(Product product);
+
+    void update(Product product);
+
+    void delete(int productId);
+
     void updatePrice(int productId, BigDecimal newPrice);
 
     void updateStock(int productId, int newStock);

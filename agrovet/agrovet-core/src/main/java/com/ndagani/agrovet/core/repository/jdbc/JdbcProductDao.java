@@ -11,6 +11,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.List;
@@ -51,6 +52,63 @@ public class JdbcProductDao implements ProductDao {
             return products;
         } catch (SQLException e) {
             throw new RuntimeException("Failed to list products", e);
+        }
+    }
+
+    @Override
+    public void insert(Product product) {
+        String sql = "INSERT INTO products (name, category, unit_price, stock, reorder_level, unit, active) "
+                + "VALUES (?, ?, ?, ?, ?, ?, ?)";
+        try (Connection conn = Db.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+            ps.setString(1, product.getName());
+            ps.setString(2, product.getCategory().name());
+            ps.setBigDecimal(3, product.getUnitPrice());
+            ps.setInt(4, product.getStock());
+            ps.setInt(5, product.getReorderLevel());
+            ps.setString(6, product.getUnit());
+            ps.setBoolean(7, product.isActive());
+            ps.executeUpdate();
+
+            try (ResultSet keys = ps.getGeneratedKeys()) {
+                if (keys.next()) {
+                    product.setProductId(keys.getInt(1));
+                }
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Failed to insert product", e);
+        }
+    }
+
+    @Override
+    public void update(Product product) {
+        String sql = "UPDATE products SET name = ?, category = ?, unit_price = ?, stock = ?, reorder_level = ?, "
+                + "unit = ?, active = ? WHERE product_id = ?";
+        try (Connection conn = Db.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, product.getName());
+            ps.setString(2, product.getCategory().name());
+            ps.setBigDecimal(3, product.getUnitPrice());
+            ps.setInt(4, product.getStock());
+            ps.setInt(5, product.getReorderLevel());
+            ps.setString(6, product.getUnit());
+            ps.setBoolean(7, product.isActive());
+            ps.setInt(8, product.getProductId());
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            throw new RuntimeException("Failed to update product", e);
+        }
+    }
+
+    @Override
+    public void delete(int productId) {
+        String sql = "DELETE FROM products WHERE product_id = ?";
+        try (Connection conn = Db.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, productId);
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            throw new RuntimeException("Failed to delete product", e);
         }
     }
 
