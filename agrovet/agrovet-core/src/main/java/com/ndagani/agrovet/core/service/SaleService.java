@@ -4,6 +4,10 @@ import com.ndagani.agrovet.common.model.PaymentMethod;
 import com.ndagani.agrovet.common.model.Product;
 import com.ndagani.agrovet.common.model.Sale;
 import com.ndagani.agrovet.common.model.SaleItem;
+import com.ndagani.agrovet.core.payment.CashPayment;
+import com.ndagani.agrovet.core.payment.MpesaPayment;
+import com.ndagani.agrovet.core.payment.Payment;
+import com.ndagani.agrovet.core.payment.Receipt;
 import com.ndagani.agrovet.core.repository.ProductDao;
 import com.ndagani.agrovet.core.repository.SaleDao;
 import org.springframework.stereotype.Service;
@@ -35,9 +39,6 @@ public class SaleService {
         if (paymentMethod == null) {
             throw new IllegalArgumentException("Payment method is required");
         }
-        if (paymentMethod == PaymentMethod.MPESA && (mpesaCode == null || mpesaCode.isBlank())) {
-            throw new IllegalArgumentException("M-Pesa code is required");
-        }
 
         BigDecimal total = BigDecimal.ZERO;
         for (SaleItem item : items) {
@@ -47,20 +48,12 @@ public class SaleService {
             total = total.add(item.getLineTotal());
         }
 
-        BigDecimal tendered = amountTendered;
-        BigDecimal change = null;
-        if (paymentMethod == PaymentMethod.CASH) {
-            if (tendered == null) {
-                tendered = total;
-            }
-            if (tendered.compareTo(total) < 0) {
-                throw new IllegalArgumentException("Amount tendered is less than total");
-            }
-            change = tendered.subtract(total);
-        } else {
-            tendered = total;
-            change = BigDecimal.ZERO;
-        }
+        Payment payment = (paymentMethod == PaymentMethod.CASH)
+                ? new CashPayment(amountTendered == null ? 0.0 : amountTendered.doubleValue())
+                : new MpesaPayment(mpesaCode);
+
+        // Checkout must call process() through a Payment reference.
+        Receipt receipt = payment.process(total.doubleValue());
 
         Sale sale = new Sale();
         sale.setUserId(userId);
@@ -68,8 +61,8 @@ public class SaleService {
         sale.setPaymentMethod(paymentMethod);
         sale.setMpesaCode(paymentMethod == PaymentMethod.MPESA ? mpesaCode.trim() : null);
         sale.setTotal(total);
-        sale.setAmountTendered(tendered);
-        sale.setChangeGiven(change);
+        sale.setAmountTendered(BigDecimal.valueOf(receipt.getAmountTendered()));
+        sale.setChangeGiven(BigDecimal.valueOf(receipt.getChange()));
         sale.setStatus("COMPLETED");
         sale.setSynced(false);
 

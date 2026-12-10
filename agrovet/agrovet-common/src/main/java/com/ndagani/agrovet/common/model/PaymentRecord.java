@@ -1,4 +1,4 @@
 package com.ndagani.agrovet.common.model;
 
-public class Payment {
+public class PaymentRecord {
 }
