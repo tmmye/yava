@@ -65,6 +65,23 @@ public class JdbcSaleDao implements SaleDao {
     }
 
     @Override
+    public double getDailyTotal(LocalDate date) {
+        String sql = "SELECT COALESCE(SUM(total), 0) AS day_total FROM sales WHERE status = 'COMPLETED' AND DATE(sale_time) = ?";
+        try (Connection conn = Db.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setDate(1, Date.valueOf(date));
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getDouble("day_total");
+                }
+                return 0.0;
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Failed to load daily total", e);
+        }
+    }
+
+    @Override
     public Sale saveSale(Sale sale, List<SaleItem> items) {
         if (sale == null) {
             throw new IllegalArgumentException("sale is required");

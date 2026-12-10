@@ -17,4 +17,6 @@ public interface SaleDao {
     Sale saveSale(Sale sale, List<SaleItem> items);
 
     List<SalesReportRow> getDailySalesReport(LocalDate date);
+
+    double getDailyTotal(LocalDate date);
 }
