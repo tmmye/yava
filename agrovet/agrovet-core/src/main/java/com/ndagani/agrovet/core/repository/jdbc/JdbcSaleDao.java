@@ -1,0 +1,133 @@
+package com.ndagani.agrovet.core.repository.jdbc;
+
+import com.ndagani.agrovet.common.exception.InsufficientStockException;
+import com.ndagani.agrovet.common.model.Sale;
+import com.ndagani.agrovet.common.model.SaleItem;
+import com.ndagani.agrovet.core.config.Db;
+import com.ndagani.agrovet.core.repository.SaleDao;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.sql.Timestamp;
+import java.util.List;
+
+public class JdbcSaleDao implements SaleDao {
+
+    private static final String INSERT_SALE_SQL =
+            "INSERT INTO sales (user_id, sale_time, payment_method, mpesa_code, total, amount_tendered, change_given, status, synced) "
+                    + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+
+    private static final String REDUCE_STOCK_SQL =
+            "UPDATE products SET stock = stock - ? WHERE product_id = ? AND stock >= ?";
+
+    private static final String INSERT_SALE_ITEM_SQL =
+            "INSERT INTO sale_items (sale_id, product_id, quantity, line_total, unit_price) "
+                    + "VALUES (?, ?, ?, ?, ?)";
+
+    @Override
+    public Sale saveSale(Sale sale, List<SaleItem> items) {
+        if (sale == null) {
+            throw new IllegalArgumentException("sale is required");
+        }
+        if (items == null || items.isEmpty()) {
+            throw new IllegalArgumentException("sale items are required");
+        }
+
+        Connection conn = null;
+        try {
+            conn = Db.getConnection();
+            conn.setAutoCommit(false);
+
+            int saleId = insertSale(conn, sale);
+            sale.setSaleId(saleId);
+
+            for (SaleItem item : items) {
+                reduceStock(conn, item);
+                insertSaleItem(conn, saleId, item);
+            }
+
+            conn.commit();
+            return sale;
+        } catch (Exception e) {
+            rollbackQuietly(conn);
+            if (e instanceof RuntimeException runtimeException) {
+                throw runtimeException;
+            }
+            throw new RuntimeException("Failed to save sale", e);
+        } finally {
+            closeQuietly(conn);
+        }
+    }
+
+    private int insertSale(Connection conn, Sale sale) throws SQLException {
+        try (PreparedStatement ps = conn.prepareStatement(INSERT_SALE_SQL, Statement.RETURN_GENERATED_KEYS)) {
+            ps.setInt(1, sale.getUserId());
+            ps.setTimestamp(2, Timestamp.valueOf(sale.getSaleTime()));
+            ps.setString(3, sale.getPaymentMethod().name());
+            ps.setString(4, sale.getMpesaCode());
+            ps.setBigDecimal(5, sale.getTotal());
+            ps.setBigDecimal(6, sale.getAmountTendered());
+            ps.setBigDecimal(7, sale.getChangeGiven());
+            ps.setString(8, sale.getStatus() == null ? "COMPLETED" : sale.getStatus());
+            ps.setBoolean(9, sale.isSynced());
+            ps.executeUpdate();
+
+            try (ResultSet keys = ps.getGeneratedKeys()) {
+                if (keys.next()) {
+                    return keys.getInt(1);
+                }
+                throw new SQLException("Saving sale failed: no sale_id was generated");
+            }
+        }
+    }
+
+    private void reduceStock(Connection conn, SaleItem item) throws SQLException {
+        try (PreparedStatement ps = conn.prepareStatement(REDUCE_STOCK_SQL)) {
+            ps.setInt(1, item.getQuantity());
+            ps.setInt(2, item.getProductId());
+            ps.setInt(3, item.getQuantity());
+
+            int updated = ps.executeUpdate();
+            if (updated == 0) {
+                throw new InsufficientStockException(
+                        "Insufficient stock for product ID " + item.getProductId()
+                                + " (requested " + item.getQuantity() + ")");
+            }
+        }
+    }
+
+    private void insertSaleItem(Connection conn, int saleId, SaleItem item) throws SQLException {
+        try (PreparedStatement ps = conn.prepareStatement(INSERT_SALE_ITEM_SQL)) {
+            ps.setInt(1, saleId);
+            ps.setInt(2, item.getProductId());
+            ps.setInt(3, item.getQuantity());
+            ps.setBigDecimal(4, item.getLineTotal());
+            ps.setBigDecimal(5, item.getUnitPrice());
+            ps.executeUpdate();
+        }
+    }
+
+    private void rollbackQuietly(Connection conn) {
+        if (conn != null) {
+            try {
+                conn.rollback();
+            } catch (SQLException ignored) {
+                // Original exception is more important; rollback failure is intentionally suppressed.
+            }
+        }
+    }
+
+    private void closeQuietly(Connection conn) {
+        if (conn != null) {
+            try {
+                conn.setAutoCommit(true);
+                conn.close();
+            } catch (SQLException ignored) {
+                // Nothing useful to do when closing the connection fails.
+            }
+        }
+    }
+}
