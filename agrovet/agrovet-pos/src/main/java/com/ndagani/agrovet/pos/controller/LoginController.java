@@ -57,23 +57,36 @@ public class LoginController {
             return;
         }
 
-        Optional<User> authenticated = authService.login(username, password);
-        if (authenticated.isPresent()) {
-            failedAttempts = 0;
-            userSession.setCurrentUser(authenticated.get());
-            openMainWindow();
-            return;
-        }
+        try {
+            Optional<User> authenticated = authService.login(username, password);
+            if (authenticated.isPresent()) {
+                failedAttempts = 0;
+                userSession.setCurrentUser(authenticated.get());
+                openMainWindow();
+                return;
+            }
 
-        failedAttempts++;
-        passwordField.clear();
+            failedAttempts++;
+            passwordField.clear();
 
-        if (failedAttempts >= MAX_FAILED_ATTEMPTS) {
-            lockLoginButton();
-        } else {
-            int remaining = MAX_FAILED_ATTEMPTS - failedAttempts;
-            messageLabel.setText("Invalid username or password. " + remaining + " attempt(s) remaining.");
+            if (failedAttempts >= MAX_FAILED_ATTEMPTS) {
+                lockLoginButton();
+            } else {
+                int remaining = MAX_FAILED_ATTEMPTS - failedAttempts;
+                messageLabel.setText("Invalid username or password. " + remaining + " attempt(s) remaining.");
+            }
+        } catch (Exception e) {
+            messageLabel.setText("Login failed: " + rootMessage(e));
         }
+    }
+
+    private String rootMessage(Throwable throwable) {
+        Throwable current = throwable;
+        while (current.getCause() != null && current.getCause() != current) {
+            current = current.getCause();
+        }
+        String message = current.getMessage();
+        return (message == null || message.isBlank()) ? current.getClass().getSimpleName() : message;
     }
 
     private void lockLoginButton() {

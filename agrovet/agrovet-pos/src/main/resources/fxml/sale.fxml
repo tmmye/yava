@@ -1,6 +1,84 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ProgressIndicator?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
 <BorderPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
-            fx:controller="com.ndagani.agrovet.pos.controller.SaleController">
+            fx:controller="com.ndagani.agrovet.pos.controller.SaleController"
+            styleClass="root-pane" prefWidth="1100.0" prefHeight="700.0">
+
+    <top>
+        <HBox spacing="10.0" alignment="CENTER_LEFT" styleClass="header-bar">
+            <padding>
+                <Insets top="14.0" right="18.0" bottom="14.0" left="18.0"/>
+            </padding>
+            <Label text="Sales" styleClass="title-label"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <ProgressIndicator fx:id="progressIndicator" visible="false" managed="false" prefWidth="28.0" prefHeight="28.0"/>
+            <Label fx:id="statusLabel" text="" styleClass="subtitle-label"/>
+        </HBox>
+    </top>
+
+    <center>
+        <VBox spacing="12.0">
+            <padding>
+                <Insets top="16.0" right="16.0" bottom="16.0" left="16.0"/>
+            </padding>
+
+            <HBox spacing="10.0" alignment="CENTER_LEFT">
+                <Label text="Search products:" styleClass="field-label"/>
+                <TextField fx:id="searchField" promptText="Search by name or category" HBox.hgrow="ALWAYS"/>
+            </HBox>
+
+            <Label text="Products" styleClass="section-label"/>
+            <TableView fx:id="productsTable" prefHeight="260.0">
+                <columns>
+                    <TableColumn fx:id="productNameColumn" text="Name" prefWidth="260.0"/>
+                    <TableColumn fx:id="productCategoryColumn" text="Category" prefWidth="140.0"/>
+                    <TableColumn fx:id="productPriceColumn" text="Unit Price (KES)" prefWidth="140.0"/>
+                    <TableColumn fx:id="productStockColumn" text="Stock" prefWidth="90.0"/>
+                    <TableColumn fx:id="productUnitColumn" text="Unit" prefWidth="90.0"/>
+                </columns>
+            </TableView>
+
+            <HBox spacing="10.0" alignment="CENTER_LEFT">
+                <Label text="Quantity:" styleClass="field-label"/>
+                <TextField fx:id="quantityField" promptText="Qty" prefWidth="100.0"/>
+                <Button fx:id="addToCartButton" text="Add to Cart" onAction="#onAddToCart" styleClass="primary-button"/>
+                <Label fx:id="quantityMessageLabel" text="" styleClass="message-label"/>
+            </HBox>
+
+            <Label text="Cart" styleClass="section-label"/>
+            <TableView fx:id="cartTable" prefHeight="220.0">
+                <columns>
+                    <TableColumn fx:id="cartProductColumn" text="Product" prefWidth="280.0"/>
+                    <TableColumn fx:id="cartQtyColumn" text="Qty" prefWidth="80.0"/>
+                    <TableColumn fx:id="cartUnitPriceColumn" text="Unit Price (KES)" prefWidth="140.0"/>
+                    <TableColumn fx:id="cartLineTotalColumn" text="Line Total (KES)" prefWidth="140.0"/>
+                </columns>
+            </TableView>
+        </VBox>
+    </center>
+
+    <bottom>
+        <HBox spacing="12.0" alignment="CENTER_RIGHT" styleClass="header-bar">
+            <padding>
+                <Insets top="14.0" right="18.0" bottom="14.0" left="18.0"/>
+            </padding>
+            <Button fx:id="removeItemButton" text="Remove Selected Item" onAction="#onRemoveItem" styleClass="secondary-button"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Label text="Total:" styleClass="section-label"/>
+            <Label fx:id="totalLabel" text="KES 0.00" styleClass="section-label"/>
+            <Button fx:id="checkoutButton" text="Checkout" onAction="#onCheckout" styleClass="primary-button"/>
+        </HBox>
+    </bottom>
 </BorderPane>

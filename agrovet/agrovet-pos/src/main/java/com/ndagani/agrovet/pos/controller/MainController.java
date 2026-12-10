@@ -72,7 +72,8 @@ public class MainController {
 
     @FXML
     private void onSell(ActionEvent event) {
-        statusLabel.setText("Sales screen is not implemented yet.");
+        sceneManager.showSaleWindow();
+        statusLabel.setText("Sales screen opened.");
     }
 
     @FXML

@@ -35,6 +35,11 @@ public class SceneManager {
         }
     }
 
+    public void showSaleWindow() {
+        Stage saleStage = new Stage();
+        showStage(saleStage, "/fxml/sale.fxml", "Ndagani Agrovet POS - Sales", 1100, 760);
+    }
+
     private void showStage(Stage stage, String fxmlPath, String title, double width, double height) {
         try {
             URL resource = getClass().getResource(fxmlPath);

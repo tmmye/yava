@@ -47,6 +47,12 @@
     -fx-prompt-text-fill: #B89A84;
 }
 
+.invalid-field {
+    -fx-border-color: #C0392B;
+    -fx-border-width: 2;
+    -fx-background-color: #FFF6F5;
+}
+
 .primary-button {
     -fx-background-color: #C08552;
     -fx-text-fill: #F3E9DC;
