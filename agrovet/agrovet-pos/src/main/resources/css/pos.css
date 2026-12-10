@@ -1,1 +1,110 @@
-/* POS styles */
+/* Ndagani Agrovet POS palette:
+   #F3E9DC (light cream) - background/base
+   #C08552 (warm tan)    - primary/accent
+   #5E3023 (dark brown)  - text/headers
+   #895737 (medium brown)- secondary/borders/hover
+*/
+
+.root-pane {
+    -fx-background-color: #F3E9DC;
+    -fx-font-family: "Sans-Serif";
+}
+
+.title-label {
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #5E3023;
+}
+
+.subtitle-label {
+    -fx-font-size: 13px;
+    -fx-text-fill: #895737;
+}
+
+.section-label {
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #5E3023;
+}
+
+.field-label {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #5E3023;
+}
+
+.message-label {
+    -fx-font-size: 12px;
+    -fx-text-fill: #5E3023;
+}
+
+.text-field, .password-field {
+    -fx-background-color: white;
+    -fx-border-color: #895737;
+    -fx-border-radius: 4;
+    -fx-background-radius: 4;
+    -fx-text-fill: #5E3023;
+    -fx-prompt-text-fill: #B89A84;
+}
+
+.primary-button {
+    -fx-background-color: #C08552;
+    -fx-text-fill: #F3E9DC;
+    -fx-font-weight: bold;
+    -fx-background-radius: 4;
+    -fx-padding: 10 16 10 16;
+    -fx-cursor: hand;
+}
+
+.primary-button:hover {
+    -fx-background-color: #895737;
+}
+
+.primary-button:disabled {
+    -fx-background-color: #C9B7A5;
+    -fx-text-fill: #F3E9DC;
+    -fx-opacity: 0.85;
+}
+
+.secondary-button {
+    -fx-background-color: #895737;
+    -fx-text-fill: #F3E9DC;
+    -fx-font-weight: bold;
+    -fx-background-radius: 4;
+    -fx-padding: 8 14 8 14;
+}
+
+.secondary-button:hover {
+    -fx-background-color: #5E3023;
+}
+
+.header-bar {
+    -fx-background-color: #EADBCB;
+    -fx-border-color: #C08552;
+    -fx-border-width: 0 0 2 0;
+}
+
+.menu-pane {
+    -fx-background-color: #EADBCB;
+    -fx-border-color: #C08552;
+    -fx-border-width: 0 2 0 0;
+}
+
+.menu-button {
+    -fx-background-color: #C08552;
+    -fx-text-fill: #F3E9DC;
+    -fx-font-weight: bold;
+    -fx-background-radius: 4;
+    -fx-padding: 10 14 10 14;
+    -fx-alignment: CENTER_LEFT;
+}
+
+.menu-button:hover {
+    -fx-background-color: #895737;
+}
+
+.menu-button:disabled {
+    -fx-background-color: #D8C8B8;
+    -fx-text-fill: #8C7668;
+    -fx-opacity: 1.0;
+}

@@ -5,6 +5,7 @@ import com.ndagani.agrovet.common.model.Sale;
 import com.ndagani.agrovet.common.model.SaleItem;
 import com.ndagani.agrovet.core.config.Db;
 import com.ndagani.agrovet.core.repository.SaleDao;
+import org.springframework.stereotype.Repository;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -14,6 +15,7 @@ import java.sql.Statement;
 import java.sql.Timestamp;
 import java.util.List;
 
+@Repository
 public class JdbcSaleDao implements SaleDao {
 
     private static final String INSERT_SALE_SQL =

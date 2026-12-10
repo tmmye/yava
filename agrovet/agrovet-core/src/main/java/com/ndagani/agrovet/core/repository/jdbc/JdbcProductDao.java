@@ -4,6 +4,7 @@ import com.ndagani.agrovet.common.model.Category;
 import com.ndagani.agrovet.common.model.Product;
 import com.ndagani.agrovet.core.config.Db;
 import com.ndagani.agrovet.core.repository.ProductDao;
+import org.springframework.stereotype.Repository;
 
 import java.math.BigDecimal;
 import java.sql.Connection;
@@ -15,6 +16,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+@Repository
 public class JdbcProductDao implements ProductDao {
 
     @Override
