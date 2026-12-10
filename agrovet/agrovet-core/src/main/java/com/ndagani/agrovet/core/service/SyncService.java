@@ -22,6 +22,13 @@ public class SyncService {
         this.saleDao = saleDao;
     }
 
+    /**
+     * Synchronises with the head office over RMI: fetches pending price updates, applies them locally,
+     * then submits the current day's completed sales total.
+     *
+     * @return a human-readable summary of the synchronisation result
+     * @throws Exception if the head office cannot be reached or the sync operation fails
+     */
     public String syncWithHeadOffice() throws Exception {
         String host = "localhost";
         int port = 1099;

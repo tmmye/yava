@@ -30,7 +30,6 @@ public class HeadOfficeServiceImpl extends UnicastRemoteObject implements HeadOf
     @Override
     public synchronized void submitDailyTotal(String branchCode, LocalDate date, double total) throws RemoteException {
         receivedDailyTotals.add(new DailySalesTotal(branchCode, date, total));
-        System.out.println("Received daily total from " + branchCode + " for " + date + ": " + total);
     }
 
     public synchronized void publishPriceUpdate(PriceUpdate update) {

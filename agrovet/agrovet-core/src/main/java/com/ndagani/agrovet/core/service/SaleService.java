@@ -27,10 +27,27 @@ public class SaleService {
         this.saleDao = saleDao;
     }
 
+    /**
+     * Loads all products available for sale.
+     *
+     * @return the list of products
+     */
     public List<Product> getProducts() {
         return productDao.findAll();
     }
 
+    /**
+     * Processes a checkout: validates the cart/payment, processes payment through a {@code Payment}
+     * implementation, and persists the completed sale transactionally.
+     *
+     * @param userId the ID of the user performing the sale
+     * @param items the cart line items to sell
+     * @param paymentMethod the selected payment method
+     * @param mpesaCode the M-Pesa transaction code (required for M-Pesa payments)
+     * @param amountTendered the cash amount tendered by the customer (used for cash payments)
+     * @return the saved sale record
+     * @throws IllegalArgumentException if the cart is empty or payment details are invalid
+     */
     public Sale checkout(int userId, List<SaleItem> items, PaymentMethod paymentMethod,
                          String mpesaCode, BigDecimal amountTendered) {
         if (items == null || items.isEmpty()) {
